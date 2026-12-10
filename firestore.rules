@@ -1,0 +1,70 @@
+rules_version = '2';
+// PHIAMORA — Firestore security rules (enforced on Google's servers).
+//  • Anyone may READ the published website (site/live) and its images (assets).
+//  • Only signed-in users whose VERIFIED email is listed in /admins/{email}
+//    may publish, upload images, view history or manage admins.
+//  • Everything else is denied.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function myEmail() { return request.auth.token.email.lower(); }
+    function verified() {
+      return signedIn() && request.auth.token.email != null && request.auth.token.email_verified == true;
+    }
+    function isAdmin() {
+      return verified() && exists(/databases/$(database)/documents/admins/$(myEmail()));
+    }
+
+    match /site/live {
+      allow read: if true;
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['content', 'jobs', 'version', 'updatedAt', 'updatedBy'])
+        && request.resource.data.content is string && request.resource.data.content.size() < 400000
+        && request.resource.data.jobs is string && request.resource.data.jobs.size() < 200000
+        && request.resource.data.version is int
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.updatedBy == myEmail();
+      allow delete: if false;
+    }
+
+    match /assets/{assetId} {
+      allow read: if true;
+      allow create: if isAdmin()
+        && assetId.matches('^[A-Za-z0-9_-]{6,80}$')
+        && request.resource.data.keys().hasOnly(['data', 'name', 'type', 'size', 'at', 'by'])
+        && request.resource.data.data is string
+        && request.resource.data.data.size() < 900000
+        && request.resource.data.data.matches('^data:image/(png|jpeg|webp|gif|svg[+]xml);base64,[A-Za-z0-9+/=]+$')
+        && request.resource.data.at == request.time;
+      allow delete: if isAdmin();
+      allow update: if false;
+    }
+
+    match /history/{entryId} {
+      allow read, delete: if isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['content', 'jobs', 'version', 'note', 'at', 'by'])
+        && request.resource.data.content is string && request.resource.data.content.size() < 400000
+        && request.resource.data.jobs is string && request.resource.data.jobs.size() < 200000
+        && request.resource.data.note is string && request.resource.data.note.size() <= 200
+        && request.resource.data.at == request.time;
+      allow update: if false;
+    }
+
+    // Admin list — document ID is the admin's email address in lowercase.
+    match /admins/{email} {
+      allow get: if verified() && (myEmail() == email || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && email.matches('^[^@/ ]+@[^@/ ]+[.][^@/ ]+$')
+        && request.resource.data.keys().hasOnly(['email', 'addedBy', 'addedAt'])
+        && request.resource.data.email == email
+        && request.resource.data.addedAt == request.time;
+      allow delete: if isAdmin() && myEmail() != email;   // you can't remove yourself
+      allow update: if false;
+    }
+
+    match /{document=**} { allow read, write: if false; }
+  }
+}
