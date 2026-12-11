@@ -6,7 +6,10 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <title>Phiamora Admin</title>
-<link rel="icon" href="/assets/img/character.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
@@ -18,30 +21,16 @@
 <body>
 <div class="boot" id="boot"><span class="spin"></span></div>
 
-<!-- Sign in -->
 <div id="login" hidden>
   <div class="login-card">
     <span class="plate"><img src="/assets/img/logo.svg" alt="Phiamora"></span>
     <h1>Website admin</h1>
-    <p class="sub">Sign in to edit the website, jobs, popups and settings.</p>
+    <p class="sub">Sign in with your Google account.</p>
     <button class="gbtn" id="gBtn" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continue with Google</button>
-    <p class="hint" style="text-align:center;margin-top:.7rem">Recommended — no password to store or share. Protect your Google account with 2-Step Verification.</p>
-    <details class="alt">
-      <summary>Sign in with email &amp; password instead</summary>
-      <form id="loginForm" autocomplete="on" novalidate>
-        <div class="grid">
-          <div class="fld"><div class="fl"><label for="lgEmail">Email</label></div><input class="inp" id="lgEmail" type="email" autocomplete="username" required></div>
-          <div class="fld"><div class="fl"><label for="lgPass">Password</label><button type="button" class="link" id="lgForgot" style="margin-left:auto;font-size:12px">Forgot password?</button></div><input class="inp" id="lgPass" type="password" autocomplete="current-password" required></div>
-        </div>
-        <button class="btn primary" style="width:100%;height:42px;margin-top:.9rem" id="lgBtn">Sign in</button>
-      </form>
-    </details>
-    <label class="sw" style="margin-top:1rem"><input type="checkbox" id="lgRemember"><span class="tr"></span><span class="sl">Keep me signed in on this device<span class="sh">Leave off on shared computers — you’ll be signed out when the browser closes.</span></span></label>
     <div class="err" id="lgErr" role="alert"></div>
   </div>
 </div>
 
-<!-- Signed in but email not verified -->
 <div id="verify" hidden>
   <div class="login-card">
     <span class="plate"><img src="/assets/img/logo.svg" alt="Phiamora"></span>
@@ -51,7 +40,6 @@
   </div>
 </div>
 
-<!-- Signed in but not an admin -->
 <div id="denied" hidden>
   <div class="login-card">
     <span class="plate"><img src="/assets/img/logo.svg" alt="Phiamora"></span>
@@ -61,7 +49,6 @@
   </div>
 </div>
 
-<!-- Firebase not configured yet -->
 <div id="setup" hidden>
   <div class="login-card" style="max-width:560px">
     <span class="plate"><img src="/assets/img/logo.svg" alt="Phiamora"></span>
@@ -73,7 +60,6 @@
   </div>
 </div>
 
-<!-- App -->
 <div id="app" hidden>
   <aside class="side">
     <div class="side-top"><span class="plate"><img src="/assets/img/logo.svg" alt="Phiamora"></span><span class="tag">Admin portal</span></div>

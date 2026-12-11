@@ -1,5 +1,1 @@
-/* Generated automatically by the GitHub deploy workflow from your repository
-   variables (Settings → Secrets and variables → Actions → Variables).
-   For local testing you may paste your Firebase web config here.
-   These values are PUBLIC by design — security comes from firestore.rules. */
-window.FIREBASE_CONFIG = { apiKey: "REPLACE", authDomain: "REPLACE", projectId: "REPLACE", appId: "REPLACE" };
+window.FIREBASE_CONFIG = { apiKey: "AIzaSyCWeMe7eTTtnnrAYUvYCX8nxjbj2UCEEvY", authDomain: "phiamora-website.firebaseapp.com", projectId: "phiamora-website", appId: "1:368575662329:web:85ba552b6bd2e145677a28" };

@@ -1,8 +1,7 @@
-# Netlify setup (only if you host on Netlify instead of Firebase Hosting).
-# Content, admin sign-in and the database still use Firebase. Same security headers as firebase.json.
+# only used if the site is hosted on netlify (headers match firebase.json)
 [build]
   publish = "public"
-  command = "sh scripts/write-config.sh"
+  command = "sh scripts/write-config.sh && sh scripts/build.sh"
 
 [[headers]]
   for = "/*"

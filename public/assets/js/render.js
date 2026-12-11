@@ -1,10 +1,7 @@
-/* PHIAMORA — page builder (Black, Brown & White theme).
-   Builds every section from the content published in the admin portal.
-   SECURITY: every value is escaped; links and images go through allow-lists;
-   no inline event handlers are generated (works under a strict CSP). */
+// builds page markup from the content object
 (function(){
 var ROUTE="<div class=\"route\" aria-hidden=\"true\"><svg viewBox=\"0 0 420 130\" fill=\"none\">\n<defs><linearGradient id=\"rg\" x1=\"0\" x2=\"1\"><stop offset=\"0\" stop-color=\"#d4a373\"/><stop offset=\"1\" stop-color=\"#a4633e\"/></linearGradient></defs>\n<g stroke=\"rgba(212,163,115,.12)\"><path d=\"M0 100h420M0 65h420M0 30h420M70 0v130M140 0v130M210 0v130M280 0v130M350 0v130\"/></g>\n<path id=\"arc\" d=\"M360 92 Q 210 -34 60 92\" stroke=\"url(#rg)\" stroke-width=\"1.6\" stroke-dasharray=\"4 6\" class=\"dash\"/>\n<circle r=\"3.6\" fill=\"#ffffff\"><animateMotion dur=\"3.6s\" repeatCount=\"indefinite\"><mpath href=\"#arc\"/></animateMotion></circle>\n<g class=\"node\"><circle cx=\"360\" cy=\"92\" r=\"14\" class=\"pulse\"/><circle cx=\"360\" cy=\"92\" r=\"5\" fill=\"#d4a373\"/></g>\n<g class=\"node\"><circle cx=\"60\" cy=\"92\" r=\"14\" class=\"pulse\" style=\"animation-delay:1.2s\"/><circle cx=\"60\" cy=\"92\" r=\"5\" fill=\"#a4633e\"/></g>\n<text x=\"360\" y=\"118\" text-anchor=\"middle\">%FROM%</text><text x=\"60\" y=\"118\" text-anchor=\"middle\">%TO%</text></svg></div>";
-var P={headset:'<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2.5" y="13" width="4" height="6" rx="1.5"/><rect x="17.5" y="13" width="4" height="6" rx="1.5"/><path d="M19.5 19c0 1.7-1.8 2.5-4 2.5H13"/>',cart:'<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h2.6l2.4 12h11.3l2.2-8.5H6.2"/>',gem:'<path d="M6 3.5h12l3.5 5.5L12 21 2.5 9z"/><path d="M2.5 9h19M9 3.5 7.5 9 12 21l4.5-12L15 3.5"/>',code:'<rect x="2.5" y="4" width="19" height="16" rx="2"/><path d="M2.5 8.5h19M9.5 12.5 7.5 14.5l2 2M14.5 12.5l2 2-2 2"/>',spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/><circle cx="12" cy="12" r="2.2"/>',building:'<path d="M4 21V5.5L12 3v18M12 8.5l8 2.5v10M2.5 21h19M7 8h2M7 11.5h2M7 15h2M15 13.5h2M15 17h2"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
+var P={headset:'<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2.5" y="13" width="4" height="6" rx="1.5"/><rect x="17.5" y="13" width="4" height="6" rx="1.5"/><path d="M19.5 19c0 1.7-1.8 2.5-4 2.5H13"/>',cart:'<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h2.6l2.4 12h11.3l2.2-8.5H6.2"/>',gem:'<path d="M6 3.5h12l3.5 5.5L12 21 2.5 9z"/><path d="M2.5 9h19M9 3.5 7.5 9 12 21l4.5-12L15 3.5"/>',code:'<rect x="2.5" y="4" width="19" height="16" rx="2"/><path d="M2.5 8.5h19M9.5 12.5 7.5 14.5l2 2M14.5 12.5l2 2-2 2"/>',spark:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>',building:'<path d="M4 21V5.5L12 3v18M12 8.5l8 2.5v10M2.5 21h19M7 8h2M7 11.5h2M7 15h2M15 13.5h2M15 17h2"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
 users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17.5 14c2.4 0 4 1.7 4 4.5"/>',
 scale:'<path d="M12 3v18M6 21h12M4 7h16"/><path d="M4 7l-2.5 7a3 3 0 005 0L4 7zM20 7l-2.5 7a3 3 0 005 0L20 7z"/>',
 bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/>',
@@ -33,7 +30,7 @@ function head(o,mb,w){return '<div class="text-center '+(w||'max-w-2xl')+' mx-au
 var tick='<b class="text-[#d4a373]">✓</b>';
 function map(a,f){return (a||[]).map(f).join('')}
 var DEFIMG={logo:'/assets/img/logo.svg',character:'/assets/img/character.svg'},PIX='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
-/* images: uploaded images are 'asset:ID' (loaded from Firestore by app.js); fallback = built-in file */
+
 function img(src,cls,kind,alt){var s=imgSrc(src)||DEFIMG[kind],a=' alt="'+e(alt||'')+'" class="'+e(cls)+'" data-fb="'+e(DEFIMG[kind])+'" decoding="async"';
   if(/^asset:/.test(s))return '<img src="'+PIX+'" data-asset="'+e(s.slice(6))+'"'+a+'>';
   return '<img src="'+e(s)+'"'+a+'>'}
@@ -46,14 +43,14 @@ return '<div class="lg:col-span-5 g3"><div class="g3-in"><div class="g3-ring r2"
 +'<div class="g3-floor"></div></div></div>'}
 function hr12(h){h=((h%24)+24)%24;return (h%12||12)+(h<12?' AM':' PM')}
 function num(v,d){v=parseFloat(v);return isNaN(v)?d:v}
-/* which section each menu link points at, so hidden sections drop out of the menu */
+
 var SEC={'#stats':'stats','#hours':'hours','#about':'about','#services':'services','#why-us':'why','#testimonials':'testimonials','#faq':'faq'};
 function visible(S,J,href){if(href==='#careers')return (J||{}).showSection!==false;var k=SEC[href];return !k||S.show[k]!==false}
 
 window.buildSite=function(S,J){
 S.show=S.show||{};S.brand=S.brand||{};J=J||{};
 var I=S.info,H=S.hero,B=S.brand,SH=S.show,wa='https://wa.me/'+digits(I.whatsappNumber),h='';
-/* header */
+
 var N=S.nav||{items:[{label:'About',href:'#about'},{label:'Services',href:'#services'},{label:'Why Us',href:'#why-us'},{label:'Reviews',href:'#testimonials'},{label:'Careers',href:'#careers'},{label:'FAQ',href:'#faq'},{label:'Contact',href:'#contact'}],button:'Get in Touch',showClocks:true};
 var navItems=(N.items||[]).filter(function(n){return n&&n.label&&visible(S,J,n.href)});
 h+='<header id="nav" class="fixed inset-x-0 top-0 z-50 bg-[#090706]/92 backdrop-blur-xl border-b border-[#d4a373]/15"><div class="max-w-7xl mx-auto px-6 h-18 py-3 flex items-center justify-between gap-4">'
@@ -62,7 +59,7 @@ h+='<header id="nav" class="fixed inset-x-0 top-0 z-50 bg-[#090706]/92 backdrop-
 +'<nav class="hidden md:flex gap-7 text-sm font-medium text-stone-300">'+map(navItems,function(n){return '<a href="'+e(url(n.href))+'" class="hover:text-white transition-colors">'+e(n.label)+'</a>'})+'</nav>'
 +(N.button?'<a href="#contact" class="btn-primary px-5 py-2 rounded-full text-xs uppercase tracking-wider font-bold text-white transition shrink-0">'+e(N.button)+'</a>':'')
 +'</div></header>';
-/* hero */
+
 h+='<main id="main">';
 h+='<section id="top" class="relative pt-28 pb-16 md:pt-32 md:pb-24 overflow-hidden"><div class="absolute inset-0 grid-overlay pointer-events-none"></div><div class="relative max-w-7xl mx-auto px-6 grid lg:grid-cols-12 gap-12 items-center"><div class="lg:col-span-7">'
 +'<div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#965a38]/20 border border-[#d4a373]/30 text-xs font-semibold text-[#d4a373] mb-5"><span class="w-2 h-2 rounded-full bg-[#d4a373] animate-pulse"></span>'+e(H.badge)+'</div>'
@@ -73,29 +70,29 @@ h+='<section id="top" class="relative pt-28 pb-16 md:pt-32 md:pb-24 overflow-hid
 +(H.globe!==false?globeStage(H):'<div class="lg:col-span-5 pro-card rounded-2xl p-7 relative"><div class="flex items-center justify-between pb-4 border-b border-white/[0.08] text-sm"><span class="font-semibold text-stone-200 flex items-center gap-2.5"><span class="w-7 h-7 rounded-full bg-white border border-[#d4a373]/40 flex items-center justify-center p-0.5 shadow-sm">'+img(B.character,'w-full h-full object-contain','character')+'</span> 🇮🇳 India <span class="text-[#d4a373]">→</span> 🇺🇸 USA</span><span class="px-3 py-0.5 rounded-full text-xs font-medium bg-[#965a38]/20 text-[#d4a373] border border-[#d4a373]/30 flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-[#d4a373] animate-pulse"></span> '+e(H.card.status)+'</span></div>'+ROUTE.replace('%FROM%',e(H.card.routeFrom||'Indore')).replace('%TO%',e(H.card.routeTo||'New York'))
 +'<div class="py-5"><div class="flex justify-between items-center mb-2.5 gap-2"><h3 class="text-lg font-bold text-white tracking-tight">'+e(H.card.title)+'</h3><span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-[#965a38]/20 border border-[#d4a373]/30 text-[#d4a373]">'+e(H.card.tag)+'</span></div><p class="text-xs md:text-sm text-[#d6c7be] font-light leading-relaxed">'+e(H.card.text)+'</p><div class="mt-4 flex flex-wrap gap-2 text-xs">'+map(H.card.chips,function(c){return '<span class="bg-white/[0.04] border border-white/[0.06] text-[#e7ded7] px-2.5 py-1 rounded-md">'+e(c)+'</span>'})+'</div></div>'
 +'<div class="grid grid-cols-2 gap-3 pt-5 border-t border-white/[0.08]">'+map(H.card.stats,function(s){return '<div class="bg-black/40 p-3.5 rounded-xl border border-white/[0.06] text-center"><div class="text-2xl font-extrabold text-white">'+e(s.value)+'</div><div class="text-[10px] uppercase tracking-wider text-[#a8998f] mt-0.5 font-semibold">'+e(s.label)+'</div></div>'})+'</div></div>')+'</div></section>';
-/* stats */
+
 if(SH.stats!==false)h+='<section id="stats" class="border-y border-white/[0.08] bg-[#120e0b]/90"><div class="max-w-7xl mx-auto px-6 py-9 st3">'+map(S.stats,function(s){return '<div class="st3-card"><div class="st3-v text-3xl font-extrabold">'+e(s.value)+'</div><div class="text-xs text-[#a8998f] mt-1">'+e(s.label)+'</div></div>'})+'</div></section>';
-/* tools + hours */
+
 var chips=map(S.tools.items,function(t){return '<span class="chip">'+e(t)+'</span>'});
 if(SH.tools!==false)h+='<section class="py-10 border-b border-white/[0.08]" aria-label="Tools"><p class="text-center text-xs text-[#8a7a70] mb-5">'+e(S.tools.label)+'</p><div class="mq"><div class="mq-track">'+chips+chips+'</div></div></section>';
 var hs=Math.max(0,Math.min(23,num(S.hours.start,9))),he=Math.max(hs+1,Math.min(24,num(S.hours.end,17))),pc=function(x){return (x/24*100).toFixed(3)+'%'};
 var tk=[[0,'12 AM','left:0'],[hs,hr12(hs)],[he,hr12(he)]];[6,12,18].forEach(function(x){if(Math.abs(x-hs)>=2.5&&Math.abs(x-he)>=2.5)tk.push([x,hr12(x)])});
 var ticks=map(tk.sort(function(a,b){return a[0]-b[0]}),function(t){return '<span style="'+(t[2]||('left:'+pc(t[0])))+'">'+t[1]+'</span>'})+'<span style="right:0">12 AM</span>';
 if(SH.hours!==false)h+='<section id="hours" class="py-20 relative"><div class="max-w-5xl mx-auto px-6"><div class="text-center max-w-2xl mx-auto mb-10"><h2 class="text-3xl md:text-4xl font-extrabold text-white tracking-tight">'+hl(S.hours.title)+'</h2><p class="mt-3 text-[#a8998f] text-sm">'+e(S.hours.text)+'</p></div><div class="pro-card rounded-2xl p-6 md:p-8"><div class="flex justify-between text-xs text-[#a8998f] mb-3"><span>Eastern Time, 24 hours</span><span id="now-label" class="text-[#d4a373] font-semibold"></span></div><div class="shift"><div class="shift-on" style="left:'+pc(hs)+';width:'+pc(he-hs)+'"><span>Pod on shift · '+hr12(hs)+' – '+hr12(he)+' ET</span></div><div id="now" class="shift-now" data-start="'+hs+'" data-end="'+he+'"></div></div><div class="shift-ticks">'+ticks+'</div><p class="mt-9 text-xs text-[#a8998f] leading-relaxed max-w-xl">'+e(S.hours.note)+'</p></div></div></section>';
-/* about */
+
 var A=S.about;
 if(SH.about!==false)h+='<section id="about" class="py-20 relative"><div class="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-12 items-center"><div>'+lab(A.label)+'<h2 class="text-3xl md:text-4xl font-extrabold text-white mt-3 tracking-tight">'+hl(A.title)+'</h2><p class="mt-5 text-[#d6c7be] text-sm md:text-base leading-relaxed">'+e(A.p1)+'</p><p class="mt-3 text-[#a8998f] text-sm leading-relaxed">'+e(A.p2)+'</p><blockquote class="mt-6 p-4 rounded-xl bg-[#261b14]/50 border-l-2 border-[#d4a373] text-xs md:text-sm text-[#e7ded7] italic">“'+e(A.quote)+'”</blockquote></div><div class="grid grid-cols-2 gap-4">'+map(A.pillars,function(p){return '<div class="pro-card p-5 rounded-xl">'+ico(p.icon)+'<h3 class="font-bold text-white text-sm">'+e(p.title)+'</h3><p class="text-xs text-[#a8998f] mt-1.5 leading-relaxed">'+e(p.text)+'</p></div>'})+'</div></div></section>';
-/* services */
+
 var V=S.services;
 if(SH.services!==false)h+='<section id="services" class="py-20 bg-[#120e0b]/60 border-y border-white/[0.08] relative"><div class="max-w-7xl mx-auto px-6">'+head(V,'mb-12')+'<div class="cf" data-cf>'+map(V.items,function(s,k){return '<div class="pro-card cf-card p-7 rounded-2xl"><span class="cf-n" aria-hidden="true">'+('0'+(k+1)).slice(-2)+'</span>'+ico(s.icon)+'<h3 class="text-xl font-bold text-white">'+e(s.title)+'</h3><p class="text-[#d6c7be] text-xs md:text-sm mt-2 leading-relaxed">'+e(s.text)+'</p><ul class="mt-5 space-y-2.5 text-xs text-[#e7ded7]">'+map(s.points,function(x){return '<li class="flex items-center gap-2">'+tick+' '+e(x)+'</li>'})+'</ul></div>'})+'</div><div class="cf-nav" hidden><button type="button" class="cf-b cf-prev" aria-label="Previous service">‹</button><div class="cf-dots" role="group" aria-label="Choose a service"></div><button type="button" class="cf-b cf-next" aria-label="Next service">›</button></div></div></section>';
-/* why */
+
 var W=S.why;
 if(SH.why!==false)h+='<section id="why-us" class="py-20 relative"><div class="max-w-7xl mx-auto px-6">'+head(W,'mb-12')+'<div class="board3"><div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">'+map(W.items,function(s,k){return '<div class="pro-card tile3'+(k%2===0?' lift':'')+' p-6 rounded-xl">'+ico(s.icon)+'<h3 class="font-bold text-white text-base">'+e(s.title)+'</h3><p class="text-xs text-[#a8998f] mt-1.5 leading-relaxed">'+e(s.text)+'</p></div>'})+'</div></div></div></section>';
-/* testimonials */
+
 var T=S.testimonials;
 if(SH.testimonials!==false)h+='<section id="testimonials" class="py-20 bg-[#120e0b]/50 border-t border-white/[0.08] relative"><div class="max-w-7xl mx-auto px-6">'+head(T,'mb-14')+'<div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">'+map(T.items,function(t){var r=Math.max(1,Math.min(5,t.rating||5));
 return '<div class="pro-card p-7 rounded-2xl flex flex-col justify-between relative"><div><div class="flex items-center justify-between mb-4"><div class="text-[#d4a373] text-xs tracking-wider">'+'★'.repeat(r)+'</div><span class="text-[11px] text-white bg-white/[0.08] px-2 py-0.5 rounded border border-white/[0.12]">'+e(t.tag)+'</span></div><p class="text-xs md:text-sm text-[#d6c7be] leading-relaxed italic mb-6">“'+e(t.quote)+'”</p></div><div class="pt-4 border-t border-white/[0.08] flex items-center gap-3"><div class="w-10 h-10 rounded-full bg-[#965a38]/30 border border-[#d4a373]/30 flex items-center justify-center font-bold text-[#d4a373] text-xs shrink-0">'+e(t.initials)+'</div><div><div class="font-bold text-white text-xs">'+e(t.role)+'</div><div class="text-[11px] text-[#a8998f]">'+e(t.company)+'</div></div></div></div>'})+'</div></div></section>';
-/* careers */
+
 if(J.showSection!==false){
 var JS_=J.section||{},JA=J.apply||{},open=(J.jobs||[]).filter(function(j){return j.open!==false});
 function mini(n){return '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(P[n]||'')+'</svg>'}
@@ -114,10 +111,10 @@ h+=map(open,function(j,ji){
   +'<div class="mt-6 flex flex-wrap items-center gap-3"><a href="mailto:'+e(em)+'?subject='+sub+'" class="btn-primary px-6 py-2.5 rounded-xl text-xs font-bold text-white tracking-wide">Apply by Email</a>'+(num?'<a href="https://wa.me/'+num+'?text='+msg+'" target="_blank" rel="noopener noreferrer" class="px-6 py-2.5 rounded-xl text-xs font-semibold border border-white/10 hover:border-[#d4a373]/40 bg-white/[0.02] hover:bg-white/[0.06] text-white transition">WhatsApp '+e(disp)+'</a>':'')+'<button type="button" aria-controls="job-'+ji+'" class="job-toggle ml-auto text-xs font-semibold text-[#d4a373] hover:text-white transition flex items-center gap-1.5" aria-expanded="false"><span>View details</span><span class="job-caret transition-transform duration-300">▼</span></button></div></article>'});
 h+='</div></div></section>';
 }
-/* faq */
+
 var Q=S.faq;
 if(SH.faq!==false)h+='<section id="faq" class="py-20 bg-[#120e0b]/60 border-t border-white/[0.08] relative"><div class="max-w-4xl mx-auto px-6">'+head(Q,'mb-12','max-w-none')+'<div class="space-y-3.5">'+map(Q.items,function(f,fi){return '<div class="pro-card rounded-xl overflow-hidden"><button type="button" aria-controls="faq-'+fi+'" class="w-full p-5 text-left flex justify-between items-center gap-4 focus:outline-none faq-btn" aria-expanded="false"><span class="font-bold text-white text-sm md:text-base">'+e(f.q)+'</span><span class="text-[#d4a373] faq-icon text-xs transition-transform duration-300">▼</span></button><div id="faq-'+fi+'" class="faq-content hidden px-5 pb-5 text-xs md:text-sm text-[#d6c7be] leading-relaxed border-t border-white/[0.04]">'+e(f.a)+'</div></div>'})+'</div></div></section>';
-/* contact */
+
 var C=S.contact,F=C.form;
 h+='<section id="contact" class="py-20 relative"><div class="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-12 items-start"><div>'+lab(C.label)+'<h2 class="text-3xl md:text-4xl font-extrabold text-white mt-3 tracking-tight">'+hl(C.title)+'</h2><p class="mt-4 text-[#d6c7be] text-sm leading-relaxed">'+e(C.text)+'</p><div class="mt-6 space-y-2.5 text-xs md:text-sm">'+map(C.bullets,function(b){return '<div class="flex items-center gap-2.5"><span>'+e(b.emoji)+'</span> <span><b class="text-white">'+e(b.bold)+'</b> — '+e(b.text)+'</span></div>'})+'</div>'
 +'<div class="mt-8 grid sm:grid-cols-2 gap-3 text-xs">'
@@ -133,10 +130,10 @@ h+='<section id="contact" class="py-20 relative"><div class="max-w-7xl mx-auto p
 +'<div class="fld"><textarea class="pro-field" id="f-msg" name="message" rows="3" placeholder=" " required maxlength="3000"></textarea><label for="f-msg">Tell us briefly about your requirement *</label></div>'
 +'<button id="btn" type="submit" class="w-full py-3.5 rounded-xl btn-primary text-white text-xs font-bold tracking-wider uppercase shadow-md transition cursor-pointer">'+e(F.button)+'</button><p class="form-note">'+e(F.note)+'</p><p id="msg" class="text-xs text-center min-h-[1rem] mt-2" role="status"></p></form></div></div></div></section>';
 h+='</main>';
-/* footer */
+
 var Ft=S.footer,Cr=Ft.credit||{},logo='<div class="inline-flex items-center bg-white hover:bg-stone-50 rounded-lg px-3 py-1.5 shadow-[0_4px_20px_rgba(0,0,0,0.6)] border border-[#d4a373]/35 transition-all">'+img(B.logo,'h-7 w-auto max-w-[160px] object-contain','logo',B.name)+'</div>';
 function nl(href,t){return '<li><a class="hover:text-[#d4a373] transition-colors" href="'+href+'">'+t+'</a></li>'}
-h+='<footer class="border-t border-white/[0.08] bg-[#070504] text-xs text-[#a8998f] pt-14 pb-24 sm:pb-20"><div class="max-w-7xl mx-auto px-6"><div class="grid grid-cols-1 md:grid-cols-12 gap-8 pb-10 border-b border-white/[0.06]"><div class="md:col-span-5 space-y-3">'+logo+'<p class="text-xs text-[#a8998f] leading-relaxed max-w-sm mt-3">'+e(Ft.about)+'</p></div>'
+h+='<footer class="border-t border-white/[0.08] bg-[#070504] text-xs text-[#a8998f] pt-14 pb-24 sm:pb-20"><div class="max-w-7xl mx-auto px-6"><div class="grid grid-cols-1 md:grid-cols-12 gap-8 pb-10 border-b border-white/[0.06]"><div class="md:col-span-5 space-y-3">'+logo+'<div class="sp-foot-slot" data-spark-foot></div>'+'<p class="text-xs text-[#a8998f] leading-relaxed max-w-sm mt-3">'+e(Ft.about)+'</p></div>'
 +'<div class="md:col-span-3 space-y-2.5"><div class="text-white font-semibold uppercase tracking-wider text-[11px]">Quick Navigation</div><ul class="space-y-1.5 text-[#a8998f]">'+map(navItems,function(n){return nl(e(url(n.href)),n.href==='#contact'?'Contact &amp; Enquiry':e(n.label))})+'</ul></div>'
 +'<div class="md:col-span-4 space-y-2.5"><div class="text-white font-semibold uppercase tracking-wider text-[11px]">Direct Contact</div><ul class="space-y-1.5 text-[#a8998f]"><li class="flex items-center gap-2"><span class="text-[#d4a373]">✉</span> <a href="mailto:'+e(I.email)+'" class="hover:text-[#d4a373] transition-colors">'+e(I.email)+'</a></li><li class="flex items-center gap-2"><span class="text-emerald-400">💬</span> <a href="'+wa+'" class="hover:text-emerald-400 transition-colors">'+e(I.whatsappDisplay)+'</a></li><li class="flex items-center gap-2"><span class="text-[#8a7a70]">📍</span> <span>'+e(I.address)+'</span></li></ul></div></div>'
 +'<div class="pt-8 flex flex-col items-center justify-center text-center gap-3">'
@@ -154,7 +151,7 @@ h+='<footer class="border-t border-white/[0.08] bg-[#070504] text-xs text-[#a899
 +'  </div>':'')
 +'</div>'
 +'</div></footer>';
-/* floating quick-connect dock */
+
 var D=S.dock||{enabled:true,button:'Enquire'};
 if(D.enabled!==false)h+='<aside aria-label="Quick Connect Actions" class="fixed bottom-5 right-5 z-40 flex items-center gap-2 p-1.5 rounded-full floating-dock shadow-2xl">'
 +'<div class="w-10 h-10 rounded-full bg-white border border-[#d4a373]/40 flex items-center justify-center overflow-hidden p-1 shadow-md" title="'+e(B.name||'')+' Liaison">'+img(B.character,'w-full h-full object-contain','character')+'</div>'

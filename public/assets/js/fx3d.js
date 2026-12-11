@@ -1,8 +1,7 @@
-/* PHIAMORA — 3D effects (no libraries): dotted globe for the hero, rotating ring behind the contact form.
-   Every effect pauses off-screen / in background tabs and returns a destroy() for live re-renders. */
+// canvas effects: hero globe + contact ring
 (function(){
 'use strict';
-// Coarse continent outlines [lon,lat] — stylised, not cartographic.
+
 var LAND=[
 [[-168,66],[-162,70],[-141,70],[-128,70],[-115,68],[-95,72],[-82,73],[-75,62],[-65,60],[-60,55],[-56,52],[-66,45],[-70,42],[-76,38],[-76,35],[-81,31],[-80,25],[-82,27],[-84,30],[-89,30],[-97,28],[-97,22],[-92,18],[-87,21],[-88,16],[-83,15],[-83,10],[-79,9],[-80,7],[-85,10],[-92,14],[-105,20],[-110,24],[-112,31],[-117,32],[-121,35],[-124,40],[-124,46],[-125,49],[-131,54],[-137,58],[-146,61],[-153,58],[-158,56],[-165,54],[-160,59],[-165,62],[-166,64]],
 [[-120,72],[-90,72],[-78,74],[-75,80],[-62,82],[-90,82],[-115,78]],
@@ -31,7 +30,6 @@ function inPoly(lon,lat,p){var c=false;for(var i=0,j=p.length-1;i<p.length;j=i++
 function isLand(lon,lat){if(lat<-68)return true;var l=false;for(var i=0;i<LAND.length;i++)if(inPoly(lon,lat,LAND[i])){l=true;break}if(!l)return false;for(var k=0;k<HOLES.length;k++)if(inPoly(lon,lat,HOLES[k]))return false;return true}
 var D=Math.PI/180;
 function vec(lat,lon){lat*=D;lon*=D;return[Math.cos(lat)*Math.sin(lon),Math.sin(lat),Math.cos(lat)*Math.cos(lon)]}
-
 
 function lifecycle(canvas,draw,onSize){
   var running=false,visible=true,raf=0,dead=false,ro=null,io=null;

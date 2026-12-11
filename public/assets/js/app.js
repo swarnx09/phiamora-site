@@ -1,12 +1,4 @@
-/* =====================================================================
-   PHIAMORA — site runtime
-   • Content is published from /admin into Firestore (document site/live).
-   • Every page load reads the latest version, and open pages re-check
-     every 20 seconds (and whenever the tab is focused) — so published
-     changes appear within seconds without a redeploy.
-   • No secrets live here. The Firebase web config is public by design;
-     who can CHANGE content is enforced by firestore.rules on Google's side.
-   ===================================================================== */
+// boot, live sync from firestore, page interactions
 (function () {
 'use strict';
 var CFG = window.FIREBASE_CONFIG || {};
@@ -21,7 +13,6 @@ var SS = { get: function (k) { try { return sessionStorage.getItem(k); } catch (
 var SYNC_MS = 20000, CACHE = 'phi:live:v1';
 if (PREVIEW) document.documentElement.classList.add('preview');
 
-/* ---------------- Firestore (public read-only REST) ---------------- */
 function fsUrl(path) { return 'https://firestore.googleapis.com/v1/projects/' + encodeURIComponent(CFG.projectId) + '/databases/(default)/documents/' + path + '?key=' + encodeURIComponent(CFG.apiKey); }
 function getJSON(u, ms) {
   return new Promise(function (res, rej) {
@@ -64,7 +55,6 @@ function setupImages(root) {
   });
 }
 
-/* ---------------- intro ---------------- */
 var introEnd = 0;
 function intro(S) {
   var I = S.intro || {}, B = S.brand || {};
@@ -82,7 +72,6 @@ function intro(S) {
   return s * 1000;
 }
 
-/* ---------------- per-render behaviour ---------------- */
 var timers = [], observers = [], fx = [], FX3D = false, cfLay = null, cfIdx = 0, tiltEl = null;
 var FINE = window.matchMedia && matchMedia('(hover:hover) and (pointer:fine)').matches;
 function every(fn, ms) { timers.push(setInterval(fn, ms)); }
@@ -129,7 +118,6 @@ function reveal() {
   document.querySelectorAll('#stats .st3-v').forEach(function (s) { co.observe(s); });
 }
 
-/* ---------------- popups & announcement bar ---------------- */
 var popShown = false;
 function promoOk(p, force) {
   if (!p || !p.id) return false; if (force) return true; if (!p.active) return false;
@@ -188,7 +176,6 @@ function effect(cv, kind) {
   raf = requestAnimationFrame(f); return function () { cancelAnimationFrame(raf); };
 }
 
-/* ---------------- render ---------------- */
 var current = '', liveVer = '';
 function setMeta(S) {
   var seo = S.seo || {}, hd = document.head; document.title = seo.title || 'Phiamora';
@@ -199,7 +186,7 @@ function setMeta(S) {
   var ld = document.getElementById('ld'); if (!ld) { ld = document.createElement('script'); ld.type = 'application/ld+json'; ld.id = 'ld'; hd.appendChild(ld); }
   var I = S.info || {}; ld.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Organization', name: (S.brand || {}).name || 'Phiamora', url: base + '/', email: I.email, address: I.address, sameAs: [I.linkedinUrl].filter(function (x) { return /^https:\/\//.test(x || ''); }) }).replace(/</g, '\\u003c');
 }
-/* ---------------- 3D effects ---------------- */
+
 function effects3d() {
   var P = window.PhiFX; if (!P) return;
   var g = document.getElementById('globe3d'); if (g) fx.push(P.globe(g));
@@ -249,6 +236,7 @@ function render(data, why) {
   FX3D = !(S.settings && S.settings.effects3d === false) && !REDUCE; document.body.classList.toggle('fx3d', FX3D);
   setMeta(S); setupImages(document);
   clocks(); shiftTick(); reviews(S); reveal(); effects3d(); promos(S);
+  try { window.dispatchEvent(new CustomEvent('phi:rendered', { detail: { site: S } })); } catch (x) {}
   if (why === 'update') window.scrollTo(0, y);
   document.documentElement.setAttribute('data-ready', '1');
 }
@@ -257,7 +245,6 @@ function unavailable() {
   document.getElementById('app').innerHTML = '<div class="unavail"><div><img src="/assets/img/logo.svg" alt="Phiamora" style="height:34px;margin:0 auto;background:#fff;padding:8px 14px;border-radius:10px"><h1>We’ll be right back</h1><p>The site is refreshing its content. Please reload in a moment.</p></div></div>';
 }
 
-/* ---------------- delegated events (bound once) ---------------- */
 document.addEventListener('click', function (ev) {
   var t = ev.target.closest && ev.target.closest('.job-toggle');
   if (t) { var card = t.closest('.job'), more = card.querySelector('.job-more'), open = more.classList.toggle('hidden') === false;
@@ -278,7 +265,6 @@ document.addEventListener('pointermove', function (ev) {
 }, { passive: true });
 document.addEventListener('contextmenu', function (ev) { if (document.body.classList.contains('protect') && !(ev.target.closest && ev.target.closest('input,textarea'))) ev.preventDefault(); });
 
-/* contact form → Web3Forms (free). Bot traps + rate limit; nothing is stored on this site. */
 var formStart = Date.now();
 document.addEventListener('submit', function (ev) {
   var f = ev.target.closest && ev.target.closest('#enquiry'); if (!f) return; ev.preventDefault();
@@ -295,12 +281,11 @@ document.addEventListener('submit', function (ev) {
   fetch('https://api.web3forms.com/submit', { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
     body: JSON.stringify({ access_key: key, subject: 'New Phiamora enquiry from ' + d.name.slice(0, 80), from_name: 'Phiamora Website', Name: d.name, Company: d.company, Email: d.email, Phone: d.phone, Service: d.service, Message: d.message, botcheck: '' }) })
     .then(function (r) { return r.json(); })
-    .then(function (j) { if (j && j.success) { LS.set('phi:lastEnquiry', Date.now()); say(true, '✓ Enquiry submitted successfully. We will reply within 24 hours.'); f.reset(); } else say(false, 'Error sending: ' + ((j && j.message) || 'try again')); })
+    .then(function (j) { if (j && j.success) { LS.set('phi:lastEnquiry', Date.now()); say(true, '✓ Enquiry submitted successfully. We will reply within 24 hours.'); f.reset(); try { window.dispatchEvent(new Event('phi:sent')); } catch (x) {} } else say(false, 'Error sending: ' + ((j && j.message) || 'try again')); })
     .catch(function () { say(false, 'Network error. Please try again or email us directly.'); })
     .then(function () { btn.disabled = false; btn.textContent = label; });
 });
 
-/* ---------------- boot ---------------- */
 function apply(live, why) { liveVer = live.ver; LS.set(CACHE, live); render(live, why); }
 function sync() { if (document.hidden || PREVIEW) return; loadLive(8000).then(function (live) { if (live.ver !== liveVer) apply(live, 'update'); }, function () {}); }
 function start() {

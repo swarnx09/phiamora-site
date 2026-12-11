@@ -1,9 +1,5 @@
 rules_version = '2';
-// PHIAMORA — Firestore security rules (enforced on Google's servers).
-//  • Anyone may READ the published website (site/live) and its images (assets).
-//  • Only signed-in users whose VERIFIED email is listed in /admins/{email}
-//    may publish, upload images, view history or manage admins.
-//  • Everything else is denied.
+// public can read the site + images, only listed admins (verified email) can write
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -52,7 +48,7 @@ service cloud.firestore {
       allow update: if false;
     }
 
-    // Admin list — document ID is the admin's email address in lowercase.
+    // doc id = admin email, lowercase
     match /admins/{email} {
       allow get: if verified() && (myEmail() == email || isAdmin());
       allow list: if isAdmin();
@@ -61,7 +57,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['email', 'addedBy', 'addedAt'])
         && request.resource.data.email == email
         && request.resource.data.addedAt == request.time;
-      allow delete: if isAdmin() && myEmail() != email;   // you can't remove yourself
+      allow delete: if isAdmin() && myEmail() != email;   // can't remove yourself
       allow update: if false;
     }
 

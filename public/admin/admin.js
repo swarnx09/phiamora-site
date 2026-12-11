@@ -1,19 +1,9 @@
-/* =====================================================================
-   PHIAMORA ADMIN PORTAL  (Firebase Auth + Firestore)
-   - Sign-in: Google (recommended) or Firebase email/password.
-     Access: verified email listed in /admins/{email}. No credentials are
-     stored by this page — Google/Firebase handle sign-in.
-   - Content: Firestore site/live (published) ; drafts live in this browser.
-   - Images: compressed in the browser and stored in Firestore /assets.
-   - History: every publish is copied to /history for one-click rollback.
-   Security is enforced by firestore.rules — this page only offers the UI.
-   ===================================================================== */
+// admin panel
 const SDK = 'https://www.gstatic.com/firebasejs/13.2.0';
 const CFG = window.FIREBASE_CONFIG || {};
 const CONFIGURED = !!(CFG.projectId && CFG.apiKey && !/YOUR_|REPLACE/i.test(CFG.projectId + CFG.apiKey));
 const DEF = window.PHI_DEFAULTS || { site: {}, jobs: {} };
 
-/* ------------------------------------------------------------------ utils */
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const clone = o => JSON.parse(JSON.stringify(o));
 const J = o => JSON.stringify(o);
@@ -40,15 +30,13 @@ const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } cat
 function fill(t, d) { for (const k in d) { if (t[k] === undefined) t[k] = clone(d[k]); else if (d[k] && typeof d[k] === 'object' && !Array.isArray(d[k]) && t[k] && typeof t[k] === 'object') fill(t[k], d[k]); } return t; }
 const norm = d => ({ site: fill(d.site || {}, DEF.site), jobs: fill(d.jobs || {}, DEF.jobs) });
 
-/* ------------------------------------------------------------------ icons */
-const IP = { headset:'<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2.5" y="13" width="4" height="6" rx="1.5"/><rect x="17.5" y="13" width="4" height="6" rx="1.5"/><path d="M19.5 19c0 1.7-1.8 2.5-4 2.5H13"/>', cart:'<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h2.6l2.4 12h11.3l2.2-8.5H6.2"/>', gem:'<path d="M6 3.5h12l3.5 5.5L12 21 2.5 9z"/><path d="M2.5 9h19M9 3.5 7.5 9 12 21l4.5-12L15 3.5"/>', code:'<rect x="2.5" y="4" width="19" height="16" rx="2"/><path d="M2.5 8.5h19M9.5 12.5 7.5 14.5l2 2M14.5 12.5l2 2-2 2"/>', spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/><circle cx="12" cy="12" r="2.2"/>', building:'<path d="M4 21V5.5L12 3v18M12 8.5l8 2.5v10M2.5 21h19M7 8h2M7 11.5h2M7 15h2M15 13.5h2M15 17h2"/>', target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>', users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17.5 14c2.4 0 4 1.7 4 4.5"/>', scale: '<path d="M12 3v18M6 21h12M4 7h16"/><path d="M4 7l-2.5 7a3 3 0 005 0L4 7zM20 7l-2.5 7a3 3 0 005 0L20 7z"/>', bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/>', briefcase: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2M3 13h18"/>', bank: '<path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/>', gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>', megaphone: '<path d="M3 10v4a1 1 0 001 1h3l6 4V5L7 9H4a1 1 0 00-1 1z"/><path d="M17 9a4 4 0 010 6"/>', link: '<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>', chart: '<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/>', coin: '<circle cx="12" cy="12" r="9"/><path d="M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.5 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1 2-2.5 2c-1 0-2-.5-2.5-1.5M12 6.5V8M12 16v1.5"/>', trend: '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>', mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>', chat: '<path d="M21 12a8 8 0 01-11.5 7.2L3 21l1.8-6A8 8 0 1121 12z"/>', pin: '<path d="M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>' };
+const IP = { headset:'<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2.5" y="13" width="4" height="6" rx="1.5"/><rect x="17.5" y="13" width="4" height="6" rx="1.5"/><path d="M19.5 19c0 1.7-1.8 2.5-4 2.5H13"/>', cart:'<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h2.6l2.4 12h11.3l2.2-8.5H6.2"/>', gem:'<path d="M6 3.5h12l3.5 5.5L12 21 2.5 9z"/><path d="M2.5 9h19M9 3.5 7.5 9 12 21l4.5-12L15 3.5"/>', code:'<rect x="2.5" y="4" width="19" height="16" rx="2"/><path d="M2.5 8.5h19M9.5 12.5 7.5 14.5l2 2M14.5 12.5l2 2-2 2"/>', spark:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>', building:'<path d="M4 21V5.5L12 3v18M12 8.5l8 2.5v10M2.5 21h19M7 8h2M7 11.5h2M7 15h2M15 13.5h2M15 17h2"/>', target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>', users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17.5 14c2.4 0 4 1.7 4 4.5"/>', scale: '<path d="M12 3v18M6 21h12M4 7h16"/><path d="M4 7l-2.5 7a3 3 0 005 0L4 7zM20 7l-2.5 7a3 3 0 005 0L20 7z"/>', bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/>', briefcase: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2M3 13h18"/>', bank: '<path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/>', gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>', megaphone: '<path d="M3 10v4a1 1 0 001 1h3l6 4V5L7 9H4a1 1 0 00-1 1z"/><path d="M17 9a4 4 0 010 6"/>', link: '<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>', chart: '<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/>', coin: '<circle cx="12" cy="12" r="9"/><path d="M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.5 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1 2-2.5 2c-1 0-2-.5-2.5-1.5M12 6.5V8M12 16v1.5"/>', trend: '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>', mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>', chat: '<path d="M21 12a8 8 0 01-11.5 7.2L3 21l1.8-6A8 8 0 1121 12z"/>', pin: '<path d="M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>' };
 const SITE_ICONS = Object.keys(IP);
 Object.assign(IP, { home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>', eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', upload: '<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>', download: '<path d="M12 4v12M7 11l5 5 5-5M4 20h16"/>', refresh: '<path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7"/>', external: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', up: '<path d="M12 19V5M6 11l6-6 6 6"/>', down: '<path d="M12 5v14M6 13l6 6 6-6"/>', copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 00-1-1H5a1 1 0 00-1 1v10a1 1 0 001 1h3"/>', trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>', plus: '<path d="M12 5v14M5 12h14"/>', chev: '<path d="M9 6l6 6-6 6"/>', layers: '<path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/>', image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>', star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z"/>', help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-1 .6-1.5 1.2-1.5 2.5M12 17h.01"/>', cloud: '<path d="M7 18a5 5 0 01-.6-10A6 6 0 0118 9a4.5 4.5 0 01-.5 9H7z"/>', menu: '<path d="M4 6h16M4 12h16M4 18h10"/>', spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>', key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/>' });
 const ico = (n, size) => h('span', { class: 'ico', html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"' + (size ? ' style="width:' + size + 'px;height:' + size + 'px"' : '') + '>' + (IP[n] || '') + '</svg>' });
 const fillIcons = r => $$('[data-i]', r).forEach(el => el.replaceWith(ico(el.dataset.i)));
 
-/* ------------------------------------------------------------------ images (compressed in the browser) */
-const ASSETS = {}; // id -> data URL
+const ASSETS = {};
 async function prepareImage(file) {
   if (file.size > 12 * 1024 * 1024) throw new Error('That file is over 12 MB. Please choose a smaller image.');
   const type = (file.type || '').toLowerCase();
@@ -71,7 +59,6 @@ async function prepareImage(file) {
   throw new Error('Could not compress the image enough. Try a smaller one.');
 }
 
-/* ------------------------------------------------------------------ backends */
 let B = null, ME = null;
 const firebaseBackend = async () => {
   const A = await import(SDK + '/firebase-app.js'), U = await import(SDK + '/firebase-auth.js'), F = await import(SDK + '/firebase-firestore.js');
@@ -127,7 +114,6 @@ const demoBackend = () => {
   };
 };
 
-/* ------------------------------------------------------------------ state */
 let D = null, O = null, VER = 0, LIVE_META = null, NEEDS_INIT = false;
 let current = 'overview', restoreOffer = null;
 const draftKey = () => 'phiamora-admin-draft:' + (B && B.demo ? 'demo' : (CFG.projectId + ':' + (ME ? ME.uid : '')));
@@ -135,7 +121,6 @@ const saveDraft = debounce(() => { if (!D) return; if (J(D) === J(O)) store.del(
 const isDirty = root => root ? J(getP(D, root)) !== J(getP(O, root)) : (J(D) !== J(O) || NEEDS_INIT);
 function changed() { saveDraft(); updateDirty(); schedulePreview(); }
 
-/* ------------------------------------------------------------------ validation */
 const VAL = {
   email: v => !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? '' : 'This doesn’t look like an email address.',
   emailReq: v => !v ? 'Required.' : VAL.email(v),
@@ -146,7 +131,6 @@ const VAL = {
   href: v => !v || /^(#[\w-]*|https?:\/\/\S+|mailto:\S+|tel:[\d+\- ]+|\/(?!\/)\S*)$/.test(v) ? '' : 'Use a section like #contact, or a full https:// link.'
 };
 
-/* ------------------------------------------------------------------ schema */
 const H24 = Array.from({ length: 25 }, (_, i) => [i, (i % 24 % 12 || 12) + (i % 24 < 12 ? ' AM' : ' PM') + ' ET' + (i === 24 ? ' (midnight)' : '')]);
 const ANCHORS = ['#top', '#about', '#services', '#why-us', '#testimonials', '#careers', '#hours', '#faq', '#contact'];
 const iconF = { k: 'icon', t: 'icon', label: 'Icon' };
@@ -212,6 +196,7 @@ const P = [
       { k: 'label', t: 'text', label: 'Text', half: 1, v: 'req' }, { k: 'href', t: 'text', label: 'Goes to', half: 1, list: ANCHORS, v: 'href' }] },
     { k: 'site.nav.button', t: 'text', label: 'Header button text', half: 1, help: 'Leave empty to hide.' }, { k: 'site.nav.showClocks', t: 'toggle', label: 'Show New York / Indore clocks', half: 1 }] },
   { title: 'Floating contact dock', fields: [{ k: 'site.dock.enabled', t: 'toggle', label: 'Show the dock', half: 1 }, { k: 'site.dock.button', t: 'text', label: 'Button text', half: 1 }] },
+  { title: 'Mascot', fields: [{ k: 'site.settings.mascot', t: 'toggle', label: 'Spark, the kid-engineer mascot', help: 'Waves hello, points at sections, naps when idle and gives a thumbs-up when an enquiry is sent. On wide screens he stays in the empty left margin; on phones and laptops he appears only in the footer and after an enquiry, so he never covers content. Visitors can hide him with ×.' }] },
   { title: '3D effects', fields: [{ k: 'site.settings.effects3d', t: 'toggle', label: '3D effects', help: 'Tilted stat panels, the 3D services carousel, raised “Why us” tiles, card tilt on hover and the rotating ring behind the contact form. Off = flat classic layout. Visitors whose device asks for less motion always get the still version.' }] },
   { title: 'Copy protection', fields: [{ k: 'site.settings.protectContent', t: 'toggle', label: 'Discourage copying (disable right-click and text selection)', help: 'Only deters casual copying — it can’t truly protect a public website, and it stops visitors copying your email or phone. Recommended: off.' }] }] },
 { id: 'hero', title: 'Hero', icon: 'star', anchor: 'top', roots: ['site.hero'], desc: 'The first screen visitors see.', sections: [
@@ -291,7 +276,6 @@ const P = [
 ];
 const PAGE = Object.fromEntries(P.map(p => [p.id, p]));
 
-/* ------------------------------------------------------------------ fields */
 function fieldWrap(f, ctl, ctx, extra) {
   const err = h('div', { class: 'ferr' }), id = 'f' + rid(5);
   const lab = h('div', { class: 'fl' }, h('label', { for: id }, f.label || ''));
@@ -388,7 +372,6 @@ function repeater(f, ctx) {
   draw(); return box;
 }
 
-/* ------------------------------------------------------------------ modal */
 function modal(title, body, actions) {
   return new Promise(res => {
     const prev = document.activeElement, ov = h('div', { class: 'ov' });
@@ -403,7 +386,6 @@ function modal(title, body, actions) {
 }
 const confirmBox = (title, text, ok, danger) => modal(title, h('p', {}, text), [{ label: 'Cancel', value: false }, { label: ok || 'OK', value: true, primary: !danger, danger: !!danger }]);
 
-/* ------------------------------------------------------------------ chrome */
 const pageDirty = p => p.roots && p.roots.some(r => isDirty(r));
 function renderNav() {
   const nav = $('#nav'); nav.innerHTML = ''; const mob = $('#mobNav'); mob.innerHTML = '';
@@ -426,7 +408,6 @@ function updateDirty() {
 }
 function go(id) { pvPromo = ''; current = id; if (location.hash.slice(1) !== id) history.replaceState(null, '', '#' + id); renderNav(); renderPage(); $('#scroll').scrollTop = 0; const p = PAGE[id]; if (p && p.anchor) scrollPreview(p.anchor); }
 
-/* ------------------------------------------------------------------ pages */
 function renderPage() {
   const p = PAGE[current] || P[0], page = $('#page'); page.innerHTML = ''; $('#crumb').textContent = p.title;
   if (restoreOffer) page.append(h('div', { class: 'banner' }, h('span', { class: 'sp' }, 'You have unpublished edits from ' + ago(restoreOffer.at) + '.' + (restoreOffer.stale ? ' The live site has been published since — check them carefully before publishing.' : '')),
@@ -508,7 +489,6 @@ async function renderAdmins(page) {
     h('div', {}, h('span', { class: 's g' }), h('span', {}, 'When someone leaves, remove them here — access ends immediately.')))));
 }
 
-/* ------------------------------------------------------------------ publish */
 async function publish() {
   if (!isDirty()) return;
   const iss = issues(), body = h('div');
@@ -532,10 +512,9 @@ async function publish() {
   await modal('Publish changes', body, [{ label: 'Cancel' }, { label: iss.length ? 'Publish anyway' : 'Publish', primary: true, onClick: (c, f) => run(c, f, false) }]);
 }
 
-/* ------------------------------------------------------------------ preview */
 let pvDevice = store.get('phiamora-admin-pvdev') || 'desktop', pvPromo = '';
 const pvOpen = () => !$('#pv').hidden;
-function openPreview(on, promo) { pvPromo = promo || ''; // a previewed popup stays open while you keep editing it
+function openPreview(on, promo) { pvPromo = promo || '';
   $('#pv').hidden = !on; store.set('phiamora-admin-pv', !!on); if (on) { layoutPreview(); reloadPreview(); } }
 function resolveAssets(o) { if (typeof o === 'string') { const m = /^asset:([\w-]+)$/.exec(o); return m && ASSETS[m[1]] ? ASSETS[m[1]] : o; } if (Array.isArray(o)) return o.map(resolveAssets); if (o && typeof o === 'object') { const r = {}; for (const k in o) r[k] = resolveAssets(o[k]); return r; } return o; }
 async function warmAssets(o) { const ids = new Set(); JSON.stringify(o).replace(/"asset:([\w-]+)"/g, (_, id) => ids.add(id)); await Promise.all([...ids].filter(id => !ASSETS[id]).map(id => B.asset(id).catch(() => null))); }
@@ -557,7 +536,6 @@ function layoutPreview() { const wrap = $('#pvWrap'), fr = $('#pvFrame'); if (!w
   else { const w = 1280, sc = W / w; fr.style.width = w + 'px'; fr.style.height = Hh / sc + 'px'; fr.style.transform = 'scale(' + sc + ')'; fr.style.borderRadius = '0'; fr.style.boxShadow = 'none'; }
   $$('#pvDev button').forEach(b => b.classList.toggle('on', b.dataset.d === pvDevice)); }
 
-/* ------------------------------------------------------------------ session */
 const show = id => ['boot', 'login', 'verify', 'denied', 'setup', 'app'].forEach(x => { $('#' + x).hidden = x !== id; });
 async function loadData() {
   const live = await B.load();
@@ -571,7 +549,7 @@ async function startApp() {
   renderNav(); renderPage(); updateDirty(); if (store.get('phiamora-admin-pv') && innerWidth > 1100) openPreview(true);
 }
 async function signOutNow() { if (isDirty() && !NEEDS_INIT && !await confirmBox('Sign out?', 'Your unpublished edits stay saved in this browser as a draft.', 'Sign out')) return; window.__PHIAMORA_DRAFT__ = null; await B.signOut(); }
-let fails = 0, lockUntil = 0;
+
 async function onUser(u) {
   ME = u; D = O = null;
   if (!u) { show('login'); return; }
@@ -588,20 +566,8 @@ async function boot() {
   try { B = await firebaseBackend(); } catch (e) { show('login'); $('#lgErr').textContent = 'Could not load Firebase. Check your internet connection and reload.'; return; }
   B.onUser(onUser);
 }
-$('#loginForm').addEventListener('submit', async e => {
-  e.preventDefault(); const err = $('#lgErr'), b = $('#lgBtn'); err.textContent = '';
-  if (Date.now() < lockUntil) { err.textContent = 'Too many attempts. Wait a minute and try again.'; return; }
-  const email = $('#lgEmail').value.trim(), pw = $('#lgPass').value; if (!email || !pw) { err.textContent = 'Enter your email and password.'; return; }
-  b.disabled = true; b.textContent = 'Signing in…';
-  try { await B.signIn(email, pw, $('#lgRemember').checked); fails = 0; $('#lgPass').value = ''; }
-  catch (er) { fails++; if (fails >= 5) { lockUntil = Date.now() + 60000; fails = 0; }
-    err.textContent = /too-many-requests/.test(er.code) ? 'Too many attempts — Firebase has paused sign-in for this account for a while. Try later or reset your password.' : /network/.test(er.code) ? 'Network error — check your connection.' : 'Email or password is incorrect.'; }
-  b.disabled = false; b.textContent = 'Sign in';
-});
-$('#lgForgot').addEventListener('click', async () => { const email = $('#lgEmail').value.trim(); if (VAL.emailReq(email)) { $('#lgErr').textContent = 'Type your email above first, then click “Forgot password?”.'; return; }
-  try { await B.reset(email); } catch (e) {} $('#lgErr').textContent = ''; toast('If that email has an account, a reset link is on its way.', 'ok'); });
 $('#gBtn').addEventListener('click', async () => { const err = $('#lgErr'); err.textContent = '';
-  try { await B.signInGoogle($('#lgRemember').checked); } catch (er) { if (!/popup-closed|cancelled-popup/.test(er.code || '')) err.textContent = /popup-blocked/.test(er.code || '') ? 'Your browser blocked the sign-in window. Allow pop-ups for this site and try again.' : /unauthorized-domain/.test(er.code || '') ? 'This domain is not authorised for sign-in yet. Add it in Firebase → Authentication → Settings → Authorised domains.' : 'Sign-in failed. Please try again.'; } });
+  try { await B.signInGoogle(true); } catch (er) { if (!/popup-closed|cancelled-popup/.test(er.code || '')) err.textContent = /popup-blocked/.test(er.code || '') ? 'Your browser blocked the sign-in window. Allow pop-ups for this site and try again.' : /unauthorized-domain/.test(er.code || '') ? 'This domain is not authorised for sign-in yet. Add it in Firebase → Authentication → Settings → Authorised domains.' : 'Sign-in failed. Please try again.'; } });
 $('#vfSend').addEventListener('click', async () => { try { await B.sendVerify(); toast('Verification email sent. Open the link, then click “I’ve verified”.', 'ok'); } catch (e) { toast('Could not send the email. Try again in a minute.', 'bad'); } });
 $('#vfRetry').addEventListener('click', async () => { try { onUser(await B.refresh()); } catch (e) { toast(e.message, 'bad'); } });
 $('#vfOut').addEventListener('click', () => B.signOut());

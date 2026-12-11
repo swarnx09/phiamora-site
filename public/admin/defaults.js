@@ -1,5 +1,3 @@
-/* Starting content — used ONLY by the admin portal to fill Firestore the first
-   time you publish. After that, everything is edited in the admin. */
 window.PHI_DEFAULTS = {
  "site": {
   "seo": {
@@ -458,6 +456,7 @@ window.PHI_DEFAULTS = {
   },
   "settings": {
    "effects3d": true,
+   "mascot": true,
    "protectContent": true
   },
   "promos": [

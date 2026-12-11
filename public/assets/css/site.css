@@ -1,5 +1,4 @@
-
-/* Optional copy deterrent (Admin → Menu, sections & settings) */
+/* copy protection */
 body.protect{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body.protect input,body.protect textarea,body.protect select{-webkit-user-select:text;user-select:text}
 .sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
@@ -7,10 +6,10 @@ body.protect input,body.protect textarea,body.protect select{-webkit-user-select
 .skip:focus{top:12px}
 :focus-visible{outline:2px solid #d4a373;outline-offset:3px}
 
-/* Background Aesthetics - Luxury Black, Brown & Warm Bronze */
+/* background */
 .bg-mesh {
   background-color: #090706;
-  background-image: 
+  background-image:
     radial-gradient(at 10% 0%, rgba(150, 90, 56, 0.22) 0px, transparent 45%),
     radial-gradient(at 90% 0%, rgba(212, 163, 115, 0.14) 0px, transparent 40%),
     radial-gradient(at 50% 60%, rgba(20, 15, 12, 0.78) 0px, transparent 65%);
@@ -23,7 +22,7 @@ body.protect input,body.protect textarea,body.protect select{-webkit-user-select
   mask-image: radial-gradient(ellipse 80% 60% at 50% 10%, #000 40%, transparent 100%);
 }
 
-/* Glassmorphism Cards */
+/* cards */
 .pro-card {
   background: rgba(26, 19, 15, 0.78);
   border: 1px solid rgba(212, 163, 115, 0.16);
@@ -38,7 +37,7 @@ body.protect input,body.protect textarea,body.protect select{-webkit-user-select
   box-shadow: 0 20px 40px -12px rgba(150, 90, 56, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
-/* Luxury Primary Button */
+/* buttons */
 .btn-primary {
   background: linear-gradient(135deg, #a4633e 0%, #703e22 100%);
   box-shadow: 0 0 16px -3px rgba(164, 99, 62, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.3);
@@ -50,7 +49,7 @@ body.protect input,body.protect textarea,body.protect select{-webkit-user-select
   transform: translateY(-1px);
 }
 
-/* Input Fields */
+/* inputs */
 .pro-field {
   width: 100%;
   background: rgba(12, 9, 7, 0.88);
@@ -69,7 +68,7 @@ body.protect input,body.protect textarea,body.protect select{-webkit-user-select
 }
 .pro-field::placeholder { color: #8a7a70; }
 
-/* Floating Dock */
+/* dock */
 .floating-dock {
   background: rgba(18, 14, 11, 0.94);
   border: 1px solid rgba(212, 163, 115, 0.22);
@@ -77,7 +76,7 @@ body.protect input,body.protect textarea,body.protect select{-webkit-user-select
   backdrop-filter: blur(16px);
 }
 
-/* Visual Layers & Animations */
+/* layers, animations */
 .orb{position:fixed;z-index:-1;border-radius:50%;filter:blur(90px);pointer-events:none;opacity:.55}
 .o1{width:34rem;height:34rem;left:-10rem;top:20%;background:rgba(150,90,56,.32);animation:drift 22s ease-in-out infinite alternate}
 .o2{width:30rem;height:30rem;right:-8rem;top:55%;background:rgba(212,163,115,.18);animation:drift 28s ease-in-out infinite alternate-reverse}
@@ -125,7 +124,7 @@ html.js .rv{opacity:0;transform:translateY(26px);transition:opacity .8s cubic-be
 html.js .rv.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html.js .rv{opacity:1;transform:none}}
 
-/* Forms */
+/* form */
 #form-card{background:radial-gradient(420px 220px at 100% 0%,rgba(212,163,115,.14),transparent 70%),linear-gradient(180deg,rgba(28,21,17,.88),rgba(17,13,10,.92));border-color:rgba(212,163,115,.25);box-shadow:0 30px 60px -30px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.04) inset}
 #form-card h3{font-size:1.35rem}
 #form-card>p{margin:.7rem 0 1.5rem}
@@ -149,7 +148,7 @@ html.js .rv.in{opacity:1;transform:none}
 .form-note{text-align:center;font-size:.72rem;color:#a8998f;margin-top:.9rem}
 #msg:not(:empty){padding:.7rem .9rem;border-radius:.6rem;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
 
-/* Welcome Screen - Featuring Illuminated Character Logo */
+/* intro */
 html.intro-on{overflow:hidden}
 #intro{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:radial-gradient(60rem 36rem at 50% 40%,rgba(150,90,56,.38),transparent 60%),radial-gradient(40rem 30rem at 85% 100%,rgba(212,163,115,.18),transparent 60%),#090706;animation:introOut .8s cubic-bezier(.76,0,.24,1) var(--hold,2.6s) forwards}
 @keyframes introOut{to{transform:translateY(-100%);visibility:hidden}}
@@ -167,7 +166,7 @@ html.intro-on{overflow:hidden}
 @keyframes irise{to{opacity:1;transform:none}}
 @keyframes ifill{to{width:100%}}
 
-/* Hero Reviews */
+/* hero reviews */
 .hr{margin-top:1.75rem;max-width:30rem}
 .hr-card{display:flex;gap:.9rem;align-items:flex-start;padding:1rem 1.1rem;border-radius:.9rem;background:rgba(255,255,255,.03);border:1px solid rgba(212,163,115,.14);min-height:7.2rem;transition:opacity .26s ease,transform .26s ease}
 .hr-card.swap{opacity:0;transform:translateY(6px)}
@@ -184,10 +183,9 @@ html.intro-on{overflow:hidden}
 .hr-dots button.on{width:1.4rem;background:#d4a373}
 .hr-dots button:focus-visible{outline:2px solid #d4a373;outline-offset:3px}
 
-/* Hidden collapsed content (accessibility) */
 .faq-content.hidden,.job-more.hidden{display:none}
 
-/* ---------- Announcement bar & popup (managed in Admin → Popups & announcements) ---------- */
+/* promo bar + popup */
 .promo-bar{position:relative;z-index:61;display:flex;align-items:center;justify-content:center;gap:.9rem;padding:.55rem 3rem .55rem 1rem;font-size:.85rem;font-weight:500;color:#1b0f08;background:linear-gradient(90deg,#c9915f,#ecc896,#c9915f);background-size:200% 100%;animation:barflow 12s linear infinite;text-align:center}
 @keyframes barflow{to{background-position:200% 0}}
 .promo-bar a{font-weight:700;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
@@ -212,8 +210,7 @@ html.intro-on{overflow:hidden}
 .unavail h1{color:#fff;font-size:1.6rem;margin:1rem 0 .5rem}
 #top{margin-top:var(--bar-h,0px)}
 
-/* ================= 3D layer ================= */
-/* Hero globe stage */
+/* globe */
 .g3{position:relative;height:520px;perspective:1400px}
 .g3-in{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(8deg) rotateY(-12deg)}
 .g3-cv{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y}
@@ -235,7 +232,7 @@ html.intro-on{overflow:hidden}
  .g3-chip{font-size:.62rem;padding:.55rem .7rem}.g3-chip b{font-size:.95rem}
  .g3-chip.c1{left:0;top:3%}.g3-chip.c2{right:0;top:1%}.g3-chip.c3{left:0;bottom:4%}.g3-chip.c4{right:0;bottom:9%}}
 
-/* Stats: raised copper numbers on tilted panels */
+/* stats */
 .st3{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;text-align:center}
 @media (min-width:768px){.st3{grid-template-columns:repeat(4,1fr);gap:1.25rem}}
 .st3-card{padding:1.4rem .8rem;border-radius:1rem;background:rgba(26,19,15,.78);border:1px solid rgba(212,163,115,.16);box-shadow:0 12px 30px -10px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.08)}
@@ -244,7 +241,7 @@ html.intro-on{overflow:hidden}
 .fx3d .st3-card{transform:rotateX(16deg);transform-origin:50% 100%;box-shadow:0 40px 40px -30px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.08)}
 .fx3d .st3-v{text-shadow:0 1px 0 #c9915f,0 2px 0 #b97448,0 3px 0 #a4633e,0 4px 0 #8c522f,0 5px 0 #703e22,0 12px 16px rgba(0,0,0,.7)}
 
-/* Services: 3D carousel (falls back to the normal 2-column grid) */
+/* services carousel */
 .cf{display:grid;gap:1.5rem}
 @media (min-width:768px){.cf{grid-template-columns:repeat(2,1fr)}}
 @media (min-width:1024px){.cf{grid-template-columns:repeat(3,1fr)}}
@@ -265,7 +262,7 @@ html.intro-on{overflow:hidden}
 .cf-dots button.on{background:linear-gradient(135deg,#a4633e,#703e22);color:#fff;border-color:transparent;box-shadow:0 0 16px -4px rgba(164,99,62,.6)}
 @media (max-width:767px){.cf-nav{gap:.5rem}.cf-dots{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent);mask:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent);padding:2px 14px}.cf-dots::-webkit-scrollbar{display:none}.cf-b{flex:none}}
 
-/* Why us: raised tiles on a tilted board */
+/* why us */
 .fx3d .board3{perspective:1600px}
 .fx3d .board3>.grid{transform:rotateX(14deg);transform-origin:50% 0;row-gap:2rem}
 .fx3d .tile3{box-shadow:0 12px 0 -2px #2a1a10,0 12px 0 -1px rgba(212,163,115,.18),0 36px 36px -20px rgba(0,0,0,.9)}
@@ -273,10 +270,60 @@ html.intro-on{overflow:hidden}
 .fx3d .tile3:hover{transform:translateY(-16px)}
 @media (max-width:767px){.fx3d .board3>.grid{transform:rotateX(6deg)}}
 
-/* Contact: rotating ring behind the form */
+/* contact ring */
 #contact{overflow:hidden;isolation:isolate}
 .ring-wrap{position:relative}
 .ring3{display:none}
 .fx3d .ring3{display:block;position:absolute;left:50%;top:50%;width:150%;height:150%;transform:translate(-50%,-50%);pointer-events:none;z-index:-1}
 .ring-wrap>#form-card{position:relative;z-index:1}
 @media (prefers-reduced-motion:reduce){.g3-chip{animation:none}}
+
+/* mascot */
+.sp{position:relative;width:84px;user-select:none;-webkit-user-select:none}
+.sp svg{display:block;width:100%;height:auto;overflow:visible}
+.sp-fig{cursor:pointer;filter:drop-shadow(0 10px 16px rgba(0,0,0,.55))}
+.sp-a,.sp-e,.sp-m,.sp-z{display:none}
+.sp[data-pose=wrench] .sp-a-wrench,.sp[data-pose=wave] .sp-a-wave,.sp[data-pose=point] .sp-a-point,.sp[data-pose=thumbs] .sp-a-thumbs,.sp[data-pose=rest] .sp-a-rest{display:inline}
+.sp[data-eyes=open] .sp-e-open,.sp[data-eyes=wink] .sp-e-wink,.sp[data-eyes=shut] .sp-e-shut{display:inline}
+.sp[data-mouth=smirk] .sp-m-smirk,.sp[data-mouth=o] .sp-m-o{display:inline}
+.sp-pup{transform:translate(var(--lx,0px),var(--ly,0px));transition:transform .18s ease-out}
+.sp-torso{transform-origin:100px 230px;animation:spBreath 3.2s ease-in-out infinite}
+.sp-head{transform-origin:100px 140px;animation:spBob 4.6s ease-in-out infinite;transition:transform .5s}
+.sp-wv{transform-origin:132px 146px;animation:spWave .42s ease-in-out infinite alternate}
+.sp-brow{transform-origin:120px 76px;animation:spBrow 6s ease-in-out infinite}
+.sp.sleep .sp-head{animation:none;transform:rotate(9deg) translateY(4px)}
+.sp.sleep .sp-z{display:inline}.sp.sleep .sp-z text{animation:spZ 2.4s ease-in-out infinite}.sp.sleep .sp-z text+text{animation-delay:.8s}
+.sp.act-hop .sp-all{transform-origin:100px 232px;animation:spHop .65s cubic-bezier(.3,1.6,.5,1)}
+.sp.act-jump .sp-all{transform-origin:100px 232px;animation:spJump .9s cubic-bezier(.3,1.6,.5,1)}
+.sp.act-twirl .sp-wr{transform-origin:152px 108px;animation:spTwirl .9s ease-in-out}
+.sp.act-leave{animation:spLeave .6s ease-in forwards}
+@keyframes spBreath{50%{transform:scaleY(1.012) translateY(-1px)}}
+@keyframes spBob{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.5deg) translateY(-1px)}}
+@keyframes spWave{from{transform:rotate(-12deg)}to{transform:rotate(14deg)}}
+@keyframes spBrow{0%,86%,100%{transform:none}90%,94%{transform:translateY(-3px) rotate(-4deg)}}
+@keyframes spZ{0%{opacity:0;transform:translate(0,6px)}30%{opacity:1}100%{opacity:0;transform:translate(8px,-12px)}}
+@keyframes spHop{0%{transform:none}30%{transform:translateY(-16px) scaleY(1.04)}60%{transform:translateY(0) scale(1.05,.94)}100%{transform:none}}
+@keyframes spJump{0%{transform:none}25%{transform:translateY(-28px) rotate(-6deg)}50%{transform:translateY(-30px) rotate(6deg)}75%{transform:translateY(0) scale(1.06,.92)}100%{transform:none}}
+@keyframes spTwirl{to{transform:rotate(360deg)}}
+@keyframes spLeave{to{transform:translateY(130%);opacity:0}}
+@keyframes spEnter{from{transform:translateY(130%);opacity:0}to{transform:none;opacity:1}}
+
+.sp-bub{position:absolute;left:50%;bottom:100%;margin-bottom:4px;transform:translateX(-50%);max-width:104px;width:max-content;padding:6px 9px;border-radius:11px;background:#f5ebe0;color:#2b1a12;font-size:12px;font-weight:700;line-height:1.25;text-align:center;box-shadow:0 10px 24px -8px rgba(0,0,0,.6);pointer-events:none}
+.sp-bub::after{content:"";position:absolute;left:50%;top:100%;margin-left:-6px;border:6px solid transparent;border-top-color:#f5ebe0}
+.sp-bub.in{animation:spBubIn .28s cubic-bezier(.3,1.5,.5,1)}.sp-bub.out{animation:spBubOut .26s ease-in forwards}
+@keyframes spBubIn{from{opacity:0;transform:translateX(-50%) translateY(6px) scale(.8)}}
+@keyframes spBubOut{to{opacity:0;transform:translateX(-50%) translateY(4px) scale(.9)}}
+
+.sp-float{position:fixed;left:10px;bottom:14px;z-index:35;animation:spEnter .7s cubic-bezier(.2,1.3,.4,1) both}
+.sp-x{position:absolute;right:-4px;top:-2px;width:22px;height:22px;border-radius:50%;border:1px solid rgba(212,163,115,.4);background:#1a1310;color:#f5ebe0;font-size:14px;line-height:1;cursor:pointer;opacity:0;transition:opacity .2s;z-index:2}
+.sp-float:hover .sp-x,.sp-x:focus-visible{opacity:1}
+
+.sp-inline{margin-top:.75rem}
+.sp-inline .sp-bub{left:100%;bottom:58%;margin:0 0 0 6px;transform:none;max-width:none;white-space:nowrap}
+.sp-inline .sp-bub::after{left:-11px;top:50%;margin:-6px 0 0;border-top-color:transparent;border-right-color:#f5ebe0}
+.sp-inline .sp-bub.in{animation:spBubInL .28s cubic-bezier(.3,1.5,.5,1)}.sp-inline .sp-bub.out{animation:spBubOutL .26s ease-in forwards}
+@keyframes spBubInL{from{opacity:0;transform:translateX(-6px) scale(.85)}}
+@keyframes spBubOutL{to{opacity:0;transform:translateX(-4px) scale(.9)}}
+.sp-sent{margin:.6rem auto 0;width:72px}
+@media (min-width:1432px){.sp-foot-slot{display:none}}
+@media (prefers-reduced-motion:reduce){.sp,.sp *{animation:none!important;transition:none!important}}
