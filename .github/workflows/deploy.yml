@@ -1,5 +1,5 @@
-# Deploys the website + Firestore security rules to Firebase on every push to main.
-# Needs ONE secret: FIREBASE_SERVICE_ACCOUNT (see DEPLOY.md)
+# deploys hosting + firestore rules on every push to main
+# needs secret FIREBASE_SERVICE_ACCOUNT; FIREBASE_* repo variables are optional
 name: Deploy to Firebase
 on:
   push:
@@ -19,19 +19,21 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Firebase web config (optional override from repository variables)
+      - name: Firebase config
         env:
           FIREBASE_API_KEY: ${{ vars.FIREBASE_API_KEY }}
           FIREBASE_AUTH_DOMAIN: ${{ vars.FIREBASE_AUTH_DOMAIN }}
           FIREBASE_PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID }}
           FIREBASE_APP_ID: ${{ vars.FIREBASE_APP_ID }}
         run: sh scripts/write-config.sh
+      - name: Build
+        run: sh scripts/build.sh
       - name: Deploy hosting and Firestore rules
         env:
           FIREBASE_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           FB_PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID }}
         run: |
-          if [ -z "$FIREBASE_SA" ]; then echo "::error::Secret FIREBASE_SERVICE_ACCOUNT is missing (see DEPLOY.md step 7)"; exit 1; fi
+          if [ -z "$FIREBASE_SA" ]; then echo "::error::Secret FIREBASE_SERVICE_ACCOUNT is missing"; exit 1; fi
           PROJECT="${FB_PROJECT_ID:-$(node -p 'JSON.parse(require("fs").readFileSync(".firebaserc","utf8")).projects.default')}"
           umask 077
           printf '%s' "$FIREBASE_SA" > "$RUNNER_TEMP/sa.json"
